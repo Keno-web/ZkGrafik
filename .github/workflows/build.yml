@@ -1,0 +1,20 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak zip bila ada
+        run: if [ -f KenOs.zip ]; then unzip -o KenOs.zip -x '.github/*'; fi
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Unduh font Inter (OFL)
+        run: |
+          mkdir -p app/src/main/assets
+          curl -fL -o app/src/main/assets/inter.ttf "https://github.com/google/fonts/raw/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf" || echo "Pakai font sistem"
+      - run: gradle wrapper && ./gradlew assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with: { name: KenOs-apk, path: app/build/outputs/apk/debug/*.apk }
